@@ -188,5 +188,5 @@ class IppUsbConnection:
     def __repr__(self):
         return (
             f"<IppUsbConnection IF{self.interface} alt{self.alt} "
-            f"out 0x{self.ep_out:02x} in 0x{self.ep_in:02x}>"
+            + f"out 0x{self.ep_out:02x} in 0x{self.ep_in:02x}>"
         )
