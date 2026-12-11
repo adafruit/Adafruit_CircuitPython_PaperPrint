@@ -24,7 +24,7 @@ PRINTER_VID = 0x0000  # your printer's USB vendor ID
 PRINTER_PID = 0x0000  # your printer's USB product ID
 PRINTER_SERIAL = ""  # your printer's USB serial number (a string)
 
-if PRINTER_SERIAL == "":
+if not PRINTER_SERIAL:
     print("USB devices with an IPP-over-USB interface:")
     for dev in usb.core.find(find_all=True):
         try:
