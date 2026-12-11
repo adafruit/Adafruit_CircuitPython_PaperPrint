@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2022 Alec Delaney, for Adafruit Industries
+#
+# SPDX-License-Identifier: Unlicense
+
+# adafruit_paperprint.esp32spi: AirLift / nina-fw ESP32 co-processors
+adafruit-circuitpython-esp32spi
+# adafruit_paperprint.ipp_usb on CPython (CircuitPython has usb.core built in)
+pyusb
