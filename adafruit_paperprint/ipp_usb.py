@@ -144,11 +144,15 @@ class IppUsbConnection:
         self.max_write = max_write
         self.read_timeout_ms = 500
         self._open = False
+        self._find = None  # (vid, pid, serial): finds the device again after close()
 
     def open(self):
         """Select the IPP-USB alternate setting (configuring the device first if
-        needed). Returns self."""
+        needed). Returns self. After :meth:`close` released the device, it is found
+        again by VID/PID and serial number."""
         if not self._open:
+            if self.dev is None:
+                self.dev = find_device(*self._find)
             try:
                 self.dev.set_configuration(1)
             except usb.core.USBError:
@@ -158,10 +162,29 @@ class IppUsbConnection:
         return self
 
     def close(self):
-        """Switch the interface back to alternate setting 0."""
+        """Switch the interface back to alternate setting 0, then release the device.
+
+        SET_INTERFACE resets the printer's bulk data toggles to DATA0, but the USB
+        host keeps its own toggle for as long as its endpoints stay open, and
+        CircuitPython's endpoints stay open until the ``usb.core.Device`` is
+        deinitialized. A mismatch makes the host drop the next connection's first
+        packet as a "duplicate". ``deinit()`` closes
+        the host endpoints, so the next :meth:`open` starts both sides at DATA0.
+        """
         if self._open:
             self._open = False
-            self.dev.ctrl_transfer(0x01, _SET_INTERFACE, 0, self.interface)
+            dev = self.dev
+            try:
+                dev.ctrl_transfer(0x01, _SET_INTERFACE, 0, self.interface)
+            finally:
+                if hasattr(dev, "deinit"):  # CircuitPython; PyUSB has none
+                    try:
+                        serial = dev.serial_number
+                    except Exception:  # noqa: BLE001 (a string read can fail)
+                        serial = None
+                    self._find = (dev.idVendor, dev.idProduct, serial)
+                    dev.deinit()
+                    self.dev = None
 
     def __enter__(self):
         return self.open()
